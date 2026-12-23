@@ -1227,7 +1227,7 @@
     if (!ui.user) {
       var desc = canUseOAuth()
         ? "本地规则会即时判分。登录 WorkBuddy 后，进度会随账号同步，换设备也能接着练；拿不准的答案会交给快速模型复核。"
-        : "当前是本机预览页面，不能在这里登录，进度只保存在本机。打开发布后的网站登录，即可同步进度并开启 AI 复核。";
+        : "这个页面是静态镜像或本机预览，不能在这里登录，进度只保存在当前浏览器。打开发布后的网站登录，即可同步进度并开启 AI 复核。";
       if (ui.authError) desc = ui.authError;
       return { title: "AI 复核未登录", desc: desc, dot: "is-warn" };
     }
@@ -2351,7 +2351,7 @@
       };
     }
     return {
-      desc: "当前是预览页面，不能在这里登录，只有本地判分，进度只保存在本机。打开发布后的网站并用 WorkBuddy 登录，进度才会随账号同步。",
+      desc: "当前是静态镜像或预览页面，不能在这里登录，只有本地判分，进度只保存在当前浏览器。打开发布后的网站并用 WorkBuddy 登录，进度才会随账号同步。",
       control: '<div class="settings-account"><span class="account-label"><span class="status-dot"></span>仅本地判分</span><a class="btn btn--ghost btn--sm" href="' + esc(PUBLIC_SITE_URL) + '" target="_blank" rel="noopener">打开发布网站</a></div>'
     };
   }

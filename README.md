@@ -62,7 +62,7 @@ python -m http.server 8000
 
 ## 部署
 
-- **GitHub Pages**：仓库已附带 `.github/workflows/pages.yml`。到仓库的 **Settings → Pages → Build and deployment**，把 Source 选成 **GitHub Actions**，之后每次推送 `main` 都会自动发布到 `https://<用户名>.github.io/Vocab/`。
+- **GitHub Pages**：仓库已开启 Pages（Source 为 **GitHub Actions**，见 `.github/workflows/pages.yml`），每次推送 `main` 都会自动发布到 <https://2185039680-arch.github.io/Vocab/>。如果你 fork 了本仓库，需要到自己仓库的 **Settings → Pages → Build and deployment** 把 Source 选成 **GitHub Actions**，再在 Actions 页手动运行一次工作流。
 - **WorkBuddy 云托管**：发布后的链接由 WorkBuddy 托管，`.cloud` 下的登录、模型、数据库能力都绑定在 `physics-vocab-84953.app.workbuddy.host` 这个域名上。换到其他域名时，`app.js` 顶部的 `CLOUD_CONFIG` 需要换成你自己的云应用配置；`canUseOAuth()` 也只会在这个云服务域名上开放登录，其他域名自动降级为纯本地模式。
 
 ## 目录结构
