@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="物理词卡 · College Physics I">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FAF9F5"/>
+      <stop offset="0.55" stop-color="#F8F5EE"/>
+      <stop offset="1" stop-color="#F2EDE3"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#1F1E1D" flood-opacity="0.12"/>
+    </filter>
+    <filter id="soft2" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1F1E1D" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <circle cx="1112" cy="46" r="180" fill="#F8EAE2" opacity="0.45"/>
+  <circle cx="96" cy="392" r="150" fill="#F1EDE3" opacity="0.7"/>
+
+  <!-- Brand + copy -->
+  <rect x="72" y="52" width="44" height="44" rx="12" fill="#F8EAE2"/>
+  <text x="94" y="83" text-anchor="middle" font-family="'Iowan Old Style','Palatino Linotype','Noto Serif',Georgia,serif" font-style="italic" font-size="28" fill="#92402A">φ</text>
+  <text x="132" y="68" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" letter-spacing="2.4" fill="#99938A">PHYSICS VOCAB</text>
+  <text x="132" y="86" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" letter-spacing="1.6" fill="#B6AFA3">COLLEGE PHYSICS I · 期末复习</text>
+
+  <text x="72" y="176" font-family="'Songti SC','STSong','Noto Serif SC','Source Han Serif SC','SimSun',Georgia,serif" font-size="62" font-weight="700" fill="#1F1E1D">看英文，写中文<tspan fill="#B95434">。</tspan></text>
+
+  <text x="74" y="224" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="17" fill="#6E6A62">公式表与 2020–2025 期末真题里的物理术语，共 243 个。</text>
+  <text x="74" y="252" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="17" fill="#6E6A62">不会或译错的词会留到下一轮，直到整组清空。</text>
+
+  <!-- Stat chips -->
+  <g font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="13">
+    <rect x="72" y="292" width="128" height="34" rx="17" fill="#FFFDF9" stroke="#E7E2D8"/>
+    <text x="136" y="314" text-anchor="middle" fill="#3F3C37"><tspan font-weight="700" fill="#1F1E1D">124</tspan> 公式概念</text>
+    <rect x="210" y="292" width="128" height="34" rx="17" fill="#FFFDF9" stroke="#E7E2D8"/>
+    <text x="274" y="314" text-anchor="middle" fill="#3F3C37"><tspan font-weight="700" fill="#1F1E1D">80</tspan> 真题补充</text>
+    <rect x="348" y="292" width="142" height="34" rx="17" fill="#FFFDF9" stroke="#E7E2D8"/>
+    <text x="419" y="314" text-anchor="middle" fill="#3F3C37"><tspan font-weight="700" fill="#1F1E1D">39</tspan> 常量与单位</text>
+  </g>
+
+  <!-- Card stack -->
+  <g transform="rotate(-4.2 940 200)">
+    <rect x="800" y="70" width="330" height="236" rx="20" fill="#F7F4EC" stroke="#E7E2D8"/>
+  </g>
+  <g transform="rotate(3 940 200)">
+    <rect x="782" y="76" width="330" height="236" rx="20" fill="#FFFDF9" stroke="#E7E2D8" filter="url(#soft2)"/>
+  </g>
+
+  <g filter="url(#soft)">
+    <rect x="792" y="70" width="336" height="248" rx="20" fill="#FFFDF9" stroke="#D6D0C3"/>
+    <!-- top row -->
+    <rect x="814" y="92" width="88" height="26" rx="13" fill="#F8EAE2"/>
+    <circle cx="829" cy="105" r="3" fill="#B95434"/>
+    <text x="839" y="109" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#92402A">公式概念</text>
+    <text x="1104" y="109" text-anchor="end" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#99938A">公式表 · Ch 8</text>
+
+    <!-- word -->
+    <text x="814" y="176" font-family="'Iowan Old Style','Palatino Linotype','Book Antiqua','Noto Serif',Georgia,serif" font-style="italic" font-size="25" fill="#1F1E1D">conservation of energy</text>
+
+    <!-- answer -->
+    <text x="814" y="208" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" letter-spacing="0.6" fill="#99938A">写出中文释义</text>
+    <rect x="814" y="220" width="292" height="42" rx="10" fill="#F7F4EC" stroke="#E7E2D8"/>
+    <text x="830" y="247" font-family="'Songti SC','STSong','Noto Serif SC','Source Han Serif SC','SimSun',Georgia,serif" font-size="17" fill="#1F1E1D">能量守恒定律</text>
+
+    <!-- verdict -->
+    <circle cx="822" cy="290" r="4.5" fill="#4F8A68"/>
+    <text x="836" y="295" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="600" fill="#2F5741">意思对了</text>
+    <text x="1104" y="295" text-anchor="end" font-family="'SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#99938A">&lt; 1 ms</text>
+  </g>
+
+  <text x="960" y="360" text-anchor="middle" font-family="'Inter','SF Pro Text','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" letter-spacing="0.4" fill="#99938A">错词自动进入下一轮，连续答对两次才算掌握。</text>
+</svg>

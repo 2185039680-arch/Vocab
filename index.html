@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23F8EAE2%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-family=%27Georgia,serif%27 font-style=%27italic%27 font-size=%2742%27 text-anchor=%27middle%27 fill=%27%2392402A%27%3E%CF%86%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FAF9F5">
+  <meta name="description" content="大学物理期末术语闪卡：看英文写中文，错词自动进入下一轮。">
+  <title>物理词卡 · College Physics I</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar__inner">
+        <button class="brand" type="button" data-nav="practice" aria-label="物理词卡 · 回到练习">
+          <span class="brand__mark" aria-hidden="true">φ</span>
+          <span class="brand__text">
+            <span class="brand__name">物理词卡</span>
+            <span class="brand__sub">COLLEGE PHYSICS I</span>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="主导航">
+          <button class="nav-item is-active" type="button" data-nav="practice">练习</button>
+          <button class="nav-item" type="button" data-nav="library">词库</button>
+          <button class="nav-item" type="button" data-nav="progress">记录</button>
+          <button class="nav-item" type="button" data-nav="settings">设置</button>
+        </nav>
+
+        <button class="ai-chip" id="aiChip" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="accountPop">
+          <span class="ai-chip__dot" id="aiDot" aria-hidden="true"></span>
+          <span class="ai-chip__text" id="aiChipText">本地判分</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="account-pop" id="accountPop" role="dialog" aria-label="AI 判分与账号" hidden>
+      <div class="account-pop__head">
+        <span class="status-dot" id="popDot" aria-hidden="true"></span>
+        <div>
+          <p class="account-pop__title" id="popTitle">AI 复核未连接</p>
+          <p class="account-pop__desc" id="popDesc">本地判分会立即给出结果。</p>
+        </div>
+      </div>
+      <p class="account-pop__sync" id="popSync"></p>
+      <div class="account-pop__actions" id="popActions"></div>
+      <p class="account-pop__foot">登录后，整份进度快照会随账号保存；AI 复核只在提交答案时发送英文术语、参考释义和你的中文回答。</p>
+    </div>
+
+    <main class="main" id="main" tabindex="-1">
+      <section class="view" id="view-practice" aria-label="练习">
+        <div id="practiceRoot"></div>
+      </section>
+      <section class="view" id="view-library" aria-label="词库" hidden>
+        <div id="libraryRoot"></div>
+      </section>
+      <section class="view" id="view-progress" aria-label="学习记录" hidden>
+        <div id="progressRoot"></div>
+      </section>
+      <section class="view" id="view-settings" aria-label="设置" hidden>
+        <div id="settingsRoot"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>术语来自公式表与 2020–2025 期末真题</span>
+      <span class="site-footer__sep" aria-hidden="true">·</span>
+      <span>未登录时进度保存在当前浏览器</span>
+    </footer>
+
+    <nav class="mobile-nav" aria-label="底部导航">
+      <button class="mobile-nav__item is-active" type="button" data-nav="practice" aria-label="练习">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>
+        <span>练习</span>
+      </button>
+      <button class="mobile-nav__item" type="button" data-nav="library" aria-label="词库">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h6.2c1 0 1.8.8 1.8 1.8v11.2H6.3c-1 0-1.8-.8-1.8-1.8z"/><path d="M19.5 5.5h-6.2c-1 0-1.8.8-1.8 1.8v11.2h6.2c1 0 1.8-.8 1.8-1.8z"/></svg>
+        <span>词库</span>
+      </button>
+      <button class="mobile-nav__item" type="button" data-nav="progress" aria-label="记录">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7"/><path d="M3.5 19.5h17"/></svg>
+        <span>记录</span>
+      </button>
+      <button class="mobile-nav__item" type="button" data-nav="settings" aria-label="设置">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <dialog class="dialog" id="confirmDialog" aria-labelledby="dialogTitle">
+    <form method="dialog" class="dialog__form">
+      <p class="eyebrow" id="dialogEyebrow">请确认</p>
+      <h2 class="dialog__title" id="dialogTitle">重置进度？</h2>
+      <p class="dialog__body" id="dialogBody"></p>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" type="submit" value="cancel" id="dialogCancel">取消</button>
+        <button class="btn btn--danger" type="button" id="dialogConfirm">确认重置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script src="data.js"></script>
+  <script src="grader.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
