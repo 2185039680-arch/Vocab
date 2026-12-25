@@ -1153,6 +1153,13 @@ kbd {
   color: var(--accent-strong);
 }
 
+.verdict__hint {
+  margin: -4px 0 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 .ref-box {
   padding: 15px 18px 16px;
   border: 1px solid #eee8dc;

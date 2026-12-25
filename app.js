@@ -68,6 +68,8 @@
     authError: "",
     aiRuntimeError: "",
     autoPaused: false,
+    lastAI: null,
+    aiTestResult: "",
     sync: { status: "off", at: 0, note: "", reconciledAt: 0 }
   };
 
@@ -274,7 +276,8 @@
           ms: Math.max(0, Number(a.ms) || 0),
           reason: typeof a.reason === "string" ? a.reason.slice(0, 80) : "",
           override: !!a.override,
-          aiFallback: !!a.aiFallback
+          aiFallback: !!a.aiFallback,
+          aiSkipped: typeof a.aiSkipped === "string" ? a.aiSkipped.slice(0, 60) : ""
         };
       });
     }
@@ -813,7 +816,8 @@
       ms: Number(meta.ms) || 0,
       reason: String(meta.reason || "").slice(0, 80),
       override: false,
-      aiFallback: !!meta.aiFallback
+      aiFallback: !!meta.aiFallback,
+      aiSkipped: String(meta.aiSkipped || "").slice(0, 60)
     };
     s.answers[wordId] = answer;
     s.phase = "feedback";
@@ -860,7 +864,8 @@
 
     var reason = local.decision === "uncertain" ? (local.fallbackCorrect ? "近义匹配" : "未匹配到核心含义") : (local.reason || "");
 
-    commitAnswer(word.id, raw, result, { via: "local", ms: local.ms, reason: reason });
+    var skipped = local.decision === "uncertain" ? aiNotReadyReason() : "";
+    commitAnswer(word.id, raw, result, { via: "local", ms: local.ms, reason: reason, aiSkipped: skipped });
     saveState();
     if (activeTab === "practice") renderPractice();
   }
@@ -899,6 +904,7 @@
     }
 
     if (aiResult && typeof aiResult.correct === "boolean") {
+      ui.lastAI = { ok: true, ms: elapsed, reason: aiResult.reason || "", at: Date.now() };
       commitAnswer(word.id, raw, aiResult.correct ? "correct" : "wrong", {
         via: "ai",
         ms: elapsed,
@@ -916,9 +922,46 @@
     saveState();
     if (activeTab === "practice") renderPractice();
     else {
-      refreshAIUI(false);
+      refreshAIUI(activeTab === "settings");
       toast("刚才的作答已保存", 2400);
     }
+  }
+
+  async function testAIGrade() {
+    if (!aiReadyForRequest()) {
+      var why = aiNotReadyReason() || "AI 复核暂不可用";
+      ui.aiTestResult = "未就绪：" + why;
+      refreshAIUI(activeTab === "settings");
+      toast("AI 复核未就绪：" + why, 3800);
+      return;
+    }
+    ui.aiTestResult = "正在测试…";
+    refreshAIUI(activeTab === "settings");
+    var started = (window.performance && performance.now) ? performance.now() : Date.now();
+    var sample = {
+      id: "__selftest_" + Date.now(),
+      term: "conservation of energy",
+      zh: "能量守恒；能量守恒定律",
+      alt: ["能量守恒定律"]
+    };
+    var res = null;
+    try {
+      res = await requestAIGrade(sample, "能量守恒定律");
+    } catch (e) {
+      res = null;
+    }
+    var ended = (window.performance && performance.now) ? performance.now() : Date.now();
+    var ms = Math.max(1, Math.round(ended - started));
+    if (res && typeof res.correct === "boolean") {
+      ui.lastAI = { ok: true, ms: ms, reason: res.reason || "", at: Date.now() };
+      ui.aiTestResult = "正常（" + ms + " ms" + (res.reason ? "，" + res.reason : "") + "）";
+      toast("AI 复核正常：" + ms + " ms", 3200);
+    } else {
+      var msg = (ui.lastAI && ui.lastAI.message) ? ui.lastAI.message : "未知原因";
+      ui.aiTestResult = "失败（" + msg + "）";
+      toast("AI 复核失败：" + msg, 4400);
+    }
+    refreshAIUI(activeTab === "settings");
   }
 
   function advanceFromFeedback() {
@@ -1045,6 +1088,17 @@
     return window.location.protocol === "https:" && !!publishHost && host === publishHost;
   }
 
+  function aiNotReadyReason() {
+    if (!state || !state.settings.aiEnabled) return "设置里已关闭 AI 语义复核";
+    if (!ui.cloudAvailable) return "云服务脚本未加载";
+    if (!canUseOAuth()) return "当前是静态镜像或本机预览，AI 复核只在 WorkBuddy 发布站可用";
+    if (!ui.authChecked) return "正在检查登录状态，请稍候";
+    if (!ui.user) return "尚未登录 WorkBuddy";
+    if (ui.aiRuntimeError) return ui.aiRuntimeError;
+    if (!ui.model) return ui.modelError || "暂无可用模型";
+    return "";
+  }
+
   function aiReadyForRequest() {
     return !!(state && state.settings.aiEnabled && ui.cloudAvailable && ui.authChecked && ui.user && ui.model && ui.cloud);
   }
@@ -1088,6 +1142,13 @@
 
   function noteAIError(error) {
     var code = error && ((error.error && error.error.code) || error.code) || "";
+    var detail = error && ((error.error && error.error.message) || error.message) || "";
+    ui.lastAI = {
+      ok: false,
+      code: code || "",
+      message: detail || code || "请求失败",
+      at: Date.now()
+    };
     if (code === "login_required") {
       ui.user = null;
       ui.model = null;
@@ -1167,10 +1228,21 @@
         if (delta && delta.content) text += delta.content;
       }
 
-      if (controller && controller.signal.aborted) return null;
+      if (controller && controller.signal.aborted) {
+        ui.lastAI = { ok: false, code: "timeout", message: "请求超时（3.2 秒）", at: Date.now() };
+        return null;
+      }
 
       var parsed = parseAIResult(text);
-      if (!parsed) return null;
+      if (!parsed) {
+        ui.lastAI = {
+          ok: false,
+          code: "bad_response",
+          message: text ? "模型回复无法解析：" + text.slice(0, 40) : "模型没有返回内容",
+          at: Date.now()
+        };
+        return null;
+      }
 
       aiCache[cacheKey] = parsed;
       saveAiCache();
@@ -1259,6 +1331,8 @@
       var html = "";
       if (!ui.model || ui.aiRuntimeError) {
         html += '<button class="btn btn--ghost btn--sm" type="button" data-account-action="retry">重试连接</button>';
+      } else {
+        html += '<button class="btn btn--ghost btn--sm" type="button" data-account-action="test-ai">测试 AI 复核</button>';
       }
       html += '<button class="btn btn--ghost btn--sm" type="button" data-account-action="logout">退出登录</button>';
       return html;
@@ -1416,6 +1490,7 @@
     if (action === "login") signInWorkBuddy();
     else if (action === "logout") signOutWorkBuddy();
     else if (action === "retry") retryAIConnection();
+    else if (action === "test-ai") testAIGrade();
     else if (action === "sync") syncOnLogin("manual");
   }
 
@@ -1724,6 +1799,9 @@
       '<span class="verdict__icon">' + icon + "</span>" +
       '<div><p class="verdict__title">' + esc(title) + '</p><p class="verdict__sub">' + esc(sub) + "</p></div>" +
       "</div>" +
+      (answer.aiSkipped && !answer.override && !answer.aiFallback
+        ? '<p class="verdict__hint">这句本地规则拿不准，本应交给 AI 复核；当前未走 AI：' + esc(answer.aiSkipped) + "。</p>"
+        : "") +
       '<div class="ref-box">' +
       '<span class="ref-box__label">参考释义</span>' +
       '<p class="ref-box__zh">' + esc(word.zh) + "</p>" +
@@ -2334,10 +2412,12 @@
       } else {
         desc = "已登录 " + name + "。" + (ui.modelError || "暂时没有可用模型") + "，本地判分仍可使用。";
       }
+      if (ui.aiTestResult) desc += " 自检：" + ui.aiTestResult + "。";
       var buttons = "";
       if (!ui.model || ui.aiRuntimeError) {
         buttons += '<button class="btn btn--ghost btn--sm" type="button" data-account-action="retry">重试连接</button>';
       }
+      buttons += '<button class="btn btn--ghost btn--sm" type="button" data-account-action="test-ai">测试 AI 复核</button>';
       buttons += '<button class="btn btn--ghost btn--sm" type="button" data-account-action="logout">退出登录</button>';
       return {
         desc: desc,
@@ -2407,14 +2487,14 @@
       '<section class="settings-group" aria-labelledby="settings-ai">' +
       '<h2 class="settings-group__title" id="settings-ai">AI 判分</h2>' +
       '<div class="setting-row">' +
-      '<div class="setting-row__main"><p class="setting-row__label">AI 语义复核</p><p class="setting-row__desc">本地规则先给出即时结果；只有拿不准的答案才交给快速模型复核。关闭后全部使用本地判分。</p></div>' +
+      '<div class="setting-row__main"><p class="setting-row__label">AI 语义复核</p><p class="setting-row__desc">本地规则先给出即时结果；只有拿不准的答案才交给快速模型复核（和主释义一致的写法、明显写错的答案都直接本地判）。关闭后全部使用本地判分。</p></div>' +
       '<div class="setting-row__control">' + switchHTML("aiEnabled", st.aiEnabled, "AI 语义复核") + "</div>" +
       "</div>" +
       '<div class="setting-row">' +
       '<div class="setting-row__main"><p class="setting-row__label">AI 账号</p><p class="setting-row__desc">' + esc(accountBlock.desc) + "</p></div>" +
       '<div class="setting-row__control">' + accountBlock.control + "</div>" +
       "</div>" +
-      '<p class="settings-note">判分只看意思是否指向同一个物理概念。遇到边界情况，你可以在反馈里手动改成「算答对」或「仍加入复习」。</p>' +
+      '<p class="settings-note">判分只看意思是否指向同一个物理概念。遇到边界情况，你可以在反馈里手动改成「算答对」或「仍加入复习」。如果反馈里一直只有「本地判分」，点「测试 AI 复核」可看到 AI 是否可用及具体报错。</p>' +
       "</section>" +
 
       '<section class="settings-group" aria-labelledby="settings-data">' +
@@ -2546,6 +2626,8 @@
 
       var accountBtn = target.closest("[data-account-action]");
       if (accountBtn && root.contains(accountBtn)) {
+        /* 设置页自己处理账号按钮，阻止冒泡到全局委托，避免同一按钮触发两次。 */
+        event.stopPropagation();
         handleAccountAction(accountBtn.getAttribute("data-account-action"));
         return;
       }
